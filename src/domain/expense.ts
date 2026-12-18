@@ -1,17 +1,30 @@
-export const EXPENSE_CATEGORIES = [
-  'Comida',
-  'Transporte',
-  'Ocio',
-  'Hogar',
-  'Salud',
-  'Otros',
-] as const;
-
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
-
 export const EXPENSE_TYPES = ['Diario', 'Fijo', 'Eventual'] as const;
 
 export type ExpenseType = (typeof EXPENSE_TYPES)[number];
+
+export const CATEGORIES_BY_TYPE: Record<ExpenseType, readonly string[]> = {
+  Fijo: ['Casa', 'Suministros', 'Suscripciones'],
+  Diario: [
+    'Comida en casa',
+    'Comida fuera',
+    'Ocio',
+    'Salud & Higiene',
+    'Hogar',
+    'Gasolina',
+    'Transporte',
+    'Otros',
+  ],
+  Eventual: [
+    'Regalos',
+    'Viajes o Vacaciones',
+    'Formación',
+    'Compras grandes',
+    'Hogar',
+    'Otros',
+  ],
+};
+
+export type ExpenseCategory = string;
 
 export interface Expense {
   id: string;

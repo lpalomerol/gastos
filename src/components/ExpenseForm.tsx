@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
-  EXPENSE_CATEGORIES,
+  CATEGORIES_BY_TYPE,
   EXPENSE_TYPES,
   type ExpenseCategory,
   type ExpenseType,
@@ -21,11 +21,30 @@ function getTodayISO(): string {
 
 export function ExpenseForm({ onAdd }: ExpenseFormProps) {
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0]);
   const [type, setType] = useState<ExpenseType>('Diario');
+  const [category, setCategory] = useState<ExpenseCategory>(CATEGORIES_BY_TYPE.Diario[0]);
   const [note, setNote] = useState('');
   const [date, setDate] = useState(getTodayISO);
   const [error, setError] = useState('');
+
+  const allCategories = Array.from(
+    new Set([
+      ...CATEGORIES_BY_TYPE.Diario,
+      ...CATEGORIES_BY_TYPE.Fijo,
+      ...CATEGORIES_BY_TYPE.Eventual,
+    ]),
+  );
+
+  const handleCategoryChange = (nextCategory: string) => {
+    setCategory(nextCategory);
+    if (CATEGORIES_BY_TYPE.Fijo.includes(nextCategory)) {
+      setType('Fijo');
+    } else if (CATEGORIES_BY_TYPE.Eventual.includes(nextCategory) && !CATEGORIES_BY_TYPE.Diario.includes(nextCategory)) {
+      setType('Eventual');
+    } else if (CATEGORIES_BY_TYPE.Diario.includes(nextCategory)) {
+      setType('Diario');
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -46,6 +65,7 @@ export function ExpenseForm({ onAdd }: ExpenseFormProps) {
 
     setAmount('');
     setType('Diario');
+    setCategory(CATEGORIES_BY_TYPE.Diario[0]);
     setNote('');
   };
 
@@ -71,9 +91,9 @@ export function ExpenseForm({ onAdd }: ExpenseFormProps) {
           className="select"
           aria-label="Categoría"
           value={category}
-          onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+          onChange={(e) => handleCategoryChange(e.target.value)}
         >
-          {EXPENSE_CATEGORIES.map((cat) => (
+          {allCategories.map((cat) => (
             <option key={cat} value={cat}>
               {cat}
             </option>
