@@ -30,3 +30,10 @@ The system SHALL allow the user to delete any expense from the list.
 #### Scenario: Deleting an expense
 - **WHEN** the user taps the delete action on an expense item
 - **THEN** the system removes that expense from the list and updates the monthly total
+
+### Requirement: Display expense type in list
+The system SHALL display the expense type (`Diario`, `Fijo`, or `Eventual`) on each expense item in the list, defaulting to `Diario` for legacy records without a stored type.
+
+#### Scenario: Displaying expense type
+- **WHEN** an expense is rendered in the list
+- **THEN** its expense type is visible alongside its category and date

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import {
   EXPENSE_CATEGORIES,
+  EXPENSE_TYPES,
   type ExpenseCategory,
+  type ExpenseType,
   type NewExpenseInput,
 } from '../domain/expense';
 
@@ -20,6 +22,7 @@ function getTodayISO(): string {
 export function ExpenseForm({ onAdd }: ExpenseFormProps) {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0]);
+  const [type, setType] = useState<ExpenseType>('Diario');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(getTodayISO);
   const [error, setError] = useState('');
@@ -36,11 +39,13 @@ export function ExpenseForm({ onAdd }: ExpenseFormProps) {
     onAdd({
       amount: Math.round(numericAmount * 100) / 100,
       category,
+      type,
       note,
       date: date || getTodayISO(),
     });
 
     setAmount('');
+    setType('Diario');
     setNote('');
   };
 
@@ -82,6 +87,20 @@ export function ExpenseForm({ onAdd }: ExpenseFormProps) {
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
+      </div>
+
+      <div className="type-selector" role="group" aria-label="Tipo de gasto">
+        {EXPENSE_TYPES.map((expenseType) => (
+          <button
+            key={expenseType}
+            type="button"
+            className={`type-btn${type === expenseType ? ' active' : ''}`}
+            aria-pressed={type === expenseType}
+            onClick={() => setType(expenseType)}
+          >
+            {expenseType}
+          </button>
+        ))}
       </div>
 
       <input

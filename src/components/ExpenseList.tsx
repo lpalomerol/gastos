@@ -1,4 +1,10 @@
-import type { Expense } from '../domain/expense';
+import type { Expense, ExpenseType } from '../domain/expense';
+
+const TYPE_BADGE: Record<ExpenseType, string> = {
+  Diario: '(D)',
+  Fijo: '(F)',
+  Eventual: '(E)',
+};
 
 interface ExpenseListProps {
   expenses: Expense[];
@@ -24,7 +30,12 @@ export function ExpenseList({ expenses, onDelete }: ExpenseListProps) {
       {expenses.map((expense) => (
         <div key={expense.id} className="expense-item">
           <div className="expense-info">
-            <span className="expense-category">{expense.category}</span>
+            <span className="expense-category">
+              {expense.category}
+              <span className="expense-type-badge">
+                {TYPE_BADGE[expense.type ?? 'Diario']}
+              </span>
+            </span>
             <span className="expense-meta">
               {expense.date}
               {expense.note ? ` · ${expense.note}` : ''}

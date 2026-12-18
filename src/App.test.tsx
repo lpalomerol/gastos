@@ -27,18 +27,28 @@ describe('App (functional)', () => {
     fireEvent.click(submitBtn);
     expect(screen.getByText(/Introduce un importe válido/i)).toBeInTheDocument();
 
-    // Valid submit
+    // Valid submit (Diario pre-selected by default)
+    expect(screen.getByRole('button', { name: 'Diario' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.change(amountInput, { target: { value: '14.50' } });
     fireEvent.change(noteInput, { target: { value: 'Almuerzo' } });
     fireEvent.click(submitBtn);
 
     expect(screen.queryByText(/Aún no hay gastos registrados/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Almuerzo/)).toBeInTheDocument();
+    expect(screen.getByText('(D)')).toBeInTheDocument();
     expect(screen.getAllByText(/14,50\s?€/)).toHaveLength(2); // header total + item
 
-    // Delete expense
-    const deleteBtn = screen.getByRole('button', { name: /Eliminar gasto/i });
-    fireEvent.click(deleteBtn);
+    // Select Fijo and submit another expense
+    fireEvent.click(screen.getByRole('button', { name: 'Fijo' }));
+    fireEvent.change(amountInput, { target: { value: '50' } });
+    fireEvent.click(submitBtn);
+    expect(screen.getByText('(F)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Diario' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Delete expenses
+    const deleteBtns = screen.getAllByRole('button', { name: /Eliminar gasto/i });
+    fireEvent.click(deleteBtns[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Eliminar gasto/i }));
 
     expect(
       screen.getByText(/Aún no hay gastos registrados/i),

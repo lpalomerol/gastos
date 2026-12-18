@@ -9,10 +9,15 @@ export const EXPENSE_CATEGORIES = [
 
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+export const EXPENSE_TYPES = ['Diario', 'Fijo', 'Eventual'] as const;
+
+export type ExpenseType = (typeof EXPENSE_TYPES)[number];
+
 export interface Expense {
   id: string;
   amount: number;
   category: ExpenseCategory;
+  type?: ExpenseType;
   note?: string;
   date: string; // YYYY-MM-DD
   createdAt: number;
@@ -21,6 +26,7 @@ export interface Expense {
 export interface NewExpenseInput {
   amount: number;
   category: ExpenseCategory;
+  type?: ExpenseType;
   note?: string;
   date: string;
 }
@@ -34,6 +40,7 @@ export function createExpense(input: NewExpenseInput, id: string, createdAt: num
     id,
     amount: Math.round(input.amount * 100) / 100,
     category: input.category,
+    type: input.type ?? 'Diario',
     note: input.note?.trim() || undefined,
     date: input.date,
     createdAt,

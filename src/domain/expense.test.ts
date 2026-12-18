@@ -18,6 +18,7 @@ describe('domain/expense (unit)', () => {
       id: 'id-1',
       amount: 12.35,
       category: 'Comida',
+      type: 'Diario',
       note: 'Café',
       date: '2026-12-18',
       createdAt: 1000,
