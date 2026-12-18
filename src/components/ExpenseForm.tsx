@@ -3,7 +3,7 @@ import {
   EXPENSE_CATEGORIES,
   type ExpenseCategory,
   type NewExpenseInput,
-} from '../types/expense';
+} from '../domain/expense';
 
 interface ExpenseFormProps {
   onAdd: (input: NewExpenseInput) => void;
