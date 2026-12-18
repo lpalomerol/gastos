@@ -1,0 +1,103 @@
+import { useState, type FormEvent } from 'react';
+import {
+  EXPENSE_CATEGORIES,
+  type ExpenseCategory,
+  type NewExpenseInput,
+} from '../types/expense';
+
+interface ExpenseFormProps {
+  onAdd: (input: NewExpenseInput) => void;
+}
+
+function getTodayISO(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function ExpenseForm({ onAdd }: ExpenseFormProps) {
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0]);
+  const [note, setNote] = useState('');
+  const [date, setDate] = useState(getTodayISO);
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const numericAmount = parseFloat(amount.replace(',', '.'));
+    if (Number.isNaN(numericAmount) || numericAmount <= 0) {
+      setError('Introduce un importe válido mayor que 0.');
+      return;
+    }
+
+    setError('');
+    onAdd({
+      amount: Math.round(numericAmount * 100) / 100,
+      category,
+      note,
+      date: date || getTodayISO(),
+    });
+
+    setAmount('');
+    setNote('');
+  };
+
+  return (
+    <form className="card expense-form" onSubmit={handleSubmit} noValidate>
+      <input
+        className="input input-amount"
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        min="0.01"
+        placeholder="0.00 €"
+        aria-label="Importe"
+        value={amount}
+        onChange={(e) => {
+          setAmount(e.target.value);
+          if (error) setError('');
+        }}
+      />
+
+      <div className="form-row">
+        <select
+          className="select"
+          aria-label="Categoría"
+          value={category}
+          onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+        >
+          {EXPENSE_CATEGORIES.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+
+        <input
+          className="input"
+          type="date"
+          aria-label="Fecha"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+      </div>
+
+      <input
+        className="input"
+        type="text"
+        placeholder="Nota opcional (ej. Café)"
+        aria-label="Nota"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+
+      {error && <p className="error-text">{error}</p>}
+
+      <button className="btn-submit" type="submit">
+        Añadir gasto
+      </button>
+    </form>
+  );
+}
