@@ -33,6 +33,15 @@ export class ExpenseService {
     return sortExpensesByDateDesc(updated);
   }
 
+  update(id: string, input: NewExpenseInput): Expense[] {
+    const current = this.repository.getAll();
+    const updated = current.map((item) =>
+      item.id === id ? createExpense(input, item.id, item.createdAt) : item,
+    );
+    this.repository.saveAll(updated);
+    return sortExpensesByDateDesc(updated);
+  }
+
   remove(id: string): Expense[] {
     const updated = this.repository.getAll().filter((item) => item.id !== id);
     this.repository.saveAll(updated);

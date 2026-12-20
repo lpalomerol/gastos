@@ -44,4 +44,31 @@ describe('ExpenseService + LocalStorageExpenseRepository (integration)', () => {
     // Assert
     expect(expenses).toEqual([]);
   });
+
+  it('should update an existing expense while preserving id and createdAt', () => {
+    const service = new ExpenseService(new LocalStorageExpenseRepository());
+    const [created] = service.add({
+      amount: 10,
+      category: 'Ocio',
+      type: 'Diario',
+      date: '2026-12-20',
+      note: 'Cine',
+    });
+
+    const updated = service.update(created.id, {
+      amount: 18.5,
+      category: 'Casa',
+      type: 'Fijo',
+      date: '2026-12-19',
+      note: 'Luz',
+    });
+
+    expect(updated).toHaveLength(1);
+    expect(updated[0].id).toBe(created.id);
+    expect(updated[0].createdAt).toBe(created.createdAt);
+    expect(updated[0].amount).toBe(18.5);
+    expect(updated[0].category).toBe('Casa');
+    expect(updated[0].type).toBe('Fijo');
+    expect(updated[0].note).toBe('Luz');
+  });
 });

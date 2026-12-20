@@ -42,7 +42,11 @@ describe('App (functional)', () => {
     expect(screen.queryByText(/Aún no hay gastos registrados/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Almuerzo/)).toBeInTheDocument();
     expect(screen.getByText('(D)')).toBeInTheDocument();
-    expect(screen.getAllByText(/14,50\s?€/)).toHaveLength(2);
+    expect(screen.getAllByText(/14,50\s?€/)).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Resumen por semanas' }));
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar gastos a CSV' })).toBeEnabled();
   });
 
   it('should auto-select Fijo type when choosing Casa category and reset to Diario on submit', () => {

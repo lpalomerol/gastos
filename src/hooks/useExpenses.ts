@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ExpenseService } from '../application/expenseService';
-import type { Expense, NewExpenseInput } from '../domain/expense';
+import {
+  calculateWeeklyTotal,
+  summarizeExpensesByWeek,
+  type Expense,
+  type NewExpenseInput,
+} from '../domain/expense';
 import { LocalStorageExpenseRepository } from '../infrastructure/localStorageExpenseRepository';
 
 const defaultService = new ExpenseService(new LocalStorageExpenseRepository());
@@ -16,15 +21,32 @@ export function useExpenses(service: ExpenseService = defaultService) {
     setExpenses(service.remove(id));
   };
 
+  const updateExpense = (id: string, input: NewExpenseInput) => {
+    setExpenses(service.update(id, input));
+  };
+
   const currentMonthTotal = useMemo(
     () => service.getMonthlyTotal(expenses),
     [expenses, service],
   );
 
+  const currentWeekTotal = useMemo(
+    () => calculateWeeklyTotal(expenses),
+    [expenses],
+  );
+
+  const weeklySummaries = useMemo(
+    () => summarizeExpensesByWeek(expenses),
+    [expenses],
+  );
+
   return {
     expenses,
     currentMonthTotal,
+    currentWeekTotal,
+    weeklySummaries,
     addExpense,
+    updateExpense,
     deleteExpense,
   };
 }

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateMonthlyTotal,
+  calculateWeeklyTotal,
   createExpense,
+  getCurrentWeekRangeLabel,
+  getMonthName,
+  getWeekRangeLabel,
+  getWeekStartDate,
   sortExpensesByDateDesc,
+  summarizeExpensesByWeek,
   type Expense,
   type NewExpenseInput,
 } from '../../src/domain/expense';
@@ -73,5 +79,46 @@ describe('domain/expense (unit)', () => {
 
     // Assert
     expect(total).toBe(20);
+  });
+
+  it('should compute Monday week start and range label for Monday and Sunday', () => {
+    // 2026-12-20 is Sunday; its Monday is 2026-12-14
+    expect(getWeekStartDate('2026-12-20')).toBe('2026-12-14');
+    expect(getWeekStartDate('2026-12-14')).toBe('2026-12-14');
+    expect(getWeekRangeLabel('2026-12-14')).toBe('14/12 - 20/12');
+  });
+
+  it('should calculate weekly total only for the reference week', () => {
+    const expenses: Expense[] = [
+      { id: '1', amount: 12, category: 'Comida', date: '2026-12-14', createdAt: 1 },
+      { id: '2', amount: 8, category: 'Ocio', date: '2026-12-20', createdAt: 2 },
+      { id: '3', amount: 50, category: 'Hogar', date: '2026-12-13', createdAt: 3 },
+    ];
+    const referenceDate = new Date(2026, 11, 20); // 2026-12-20 (Sunday)
+
+    expect(calculateWeeklyTotal(expenses, referenceDate)).toBe(20);
+  });
+
+  it('should summarize expenses by week ordered from most recent to oldest', () => {
+    const expenses: Expense[] = [
+      { id: '1', amount: 10, category: 'Comida', date: '2026-12-10', createdAt: 1 },
+      { id: '2', amount: 25, category: 'Ocio', date: '2026-12-15', createdAt: 2 },
+      { id: '3', amount: 15, category: 'Hogar', date: '2026-12-20', createdAt: 3 },
+    ];
+
+    const summaries = summarizeExpensesByWeek(expenses);
+    expect(summaries).toHaveLength(2);
+    expect(summaries[0].weekStart).toBe('2026-12-14');
+    expect(summaries[0].label).toBe('14/12 - 20/12');
+    expect(summaries[0].total).toBe(40);
+    expect(summaries[0].expenses.map((e) => e.id)).toEqual(['3', '2']);
+    expect(summaries[1].weekStart).toBe('2026-12-07');
+    expect(summaries[1].total).toBe(10);
+  });
+
+  it('should format current week range label and Spanish month name', () => {
+    const referenceDate = new Date(2026, 11, 20); // 2026-12-20
+    expect(getCurrentWeekRangeLabel(referenceDate)).toBe('14/12 - 20/12');
+    expect(getMonthName(referenceDate)).toBe('Diciembre');
   });
 });

@@ -73,3 +73,80 @@ export function calculateMonthlyTotal(expenses: Expense[], referenceDate: Date =
     .filter((e) => e.date.startsWith(yearMonth))
     .reduce((sum, e) => sum + e.amount, 0);
 }
+
+export interface WeeklySummary {
+  weekStart: string; // YYYY-MM-DD (Monday)
+  label: string; // DD/MM - DD/MM
+  total: number;
+  expenses: Expense[];
+}
+
+function parseLocalDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getWeekStartDate(dateStr: string): string {
+  const date = parseLocalDate(dateStr);
+  const dayOfWeek = date.getDay(); // 0 = Sun, 1 = Mon, ...
+  const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  date.setDate(date.getDate() + diffToMonday);
+  return formatLocalDate(date);
+}
+
+export function getWeekRangeLabel(weekStartStr: string): string {
+  const start = parseLocalDate(weekStartStr);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+
+  const fmt = (d: Date) =>
+    `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return `${fmt(start)} - ${fmt(end)}`;
+}
+
+export function calculateWeeklyTotal(expenses: Expense[], referenceDate: Date = new Date()): number {
+  const currentWeekStart = getWeekStartDate(formatLocalDate(referenceDate));
+  return expenses
+    .filter((e) => getWeekStartDate(e.date) === currentWeekStart)
+    .reduce((sum, e) => sum + e.amount, 0);
+}
+
+export function getCurrentWeekRangeLabel(referenceDate: Date = new Date()): string {
+  return getWeekRangeLabel(getWeekStartDate(formatLocalDate(referenceDate)));
+}
+
+export function getMonthName(referenceDate: Date = new Date()): string {
+  const name = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(referenceDate);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+export function summarizeExpensesByWeek(expenses: Expense[]): WeeklySummary[] {
+  const sorted = sortExpensesByDateDesc(expenses);
+  const groups = new Map<string, Expense[]>();
+
+  for (const expense of sorted) {
+    const weekStart = getWeekStartDate(expense.date);
+    const list = groups.get(weekStart);
+    if (list) {
+      list.push(expense);
+    } else {
+      groups.set(weekStart, [expense]);
+    }
+  }
+
+  return Array.from(groups.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([weekStart, weekExpenses]) => ({
+      weekStart,
+      label: getWeekRangeLabel(weekStart),
+      total: weekExpenses.reduce((sum, e) => sum + e.amount, 0),
+      expenses: weekExpenses,
+    }));
+}
