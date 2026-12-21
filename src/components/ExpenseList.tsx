@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   CATEGORIES_BY_TYPE,
   EXPENSE_TYPES,
+  getWeekStartDate,
   summarizeExpensesByWeek,
   type Expense,
   type ExpenseType,
@@ -25,8 +26,21 @@ const currencyFormatter = new Intl.NumberFormat('es-ES', {
   currency: 'EUR',
 });
 
+function getRecentWeekStarts(referenceDate: Date = new Date()): Set<string> {
+  const format = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const currentWeekStart = getWeekStartDate(format(referenceDate));
+  const [y, m, day] = currentWeekStart.split('-').map(Number);
+  const prevMonday = new Date(y, m - 1, day - 7);
+  return new Set([currentWeekStart, format(prevMonday)]);
+}
+
 export function ExpenseList({ expenses, onDelete, onUpdate }: ExpenseListProps) {
   const hasExpenses = expenses.length > 0;
+  const recentWeekStarts = getRecentWeekStarts();
+  const recentWeeks = summarizeExpensesByWeek(expenses).filter((week) =>
+    recentWeekStarts.has(week.weekStart),
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState('');
   const [editType, setEditType] = useState<ExpenseType>('Diario');
@@ -76,9 +90,13 @@ export function ExpenseList({ expenses, onDelete, onUpdate }: ExpenseListProps) 
         <div className="card empty-state">
           Aún no hay gastos registrados. Añade el primero arriba.
         </div>
+      ) : recentWeeks.length === 0 ? (
+        <div className="card empty-state">
+          No hay gastos en la semana actual ni en la anterior. Consulta las semanas anteriores en «Resumen por semanas».
+        </div>
       ) : (
         <div className="expense-list">
-          {summarizeExpensesByWeek(expenses).map((week) => (
+          {recentWeeks.map((week) => (
             <section key={week.weekStart} className="week-group">
               <h3 className="week-group-header">{week.label}</h3>
               {week.expenses.map((expense) =>

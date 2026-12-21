@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { WeeklySummaryTable } from '../../src/components/WeeklySummaryTable';
 import type { WeeklySummary } from '../../src/domain/expense';
@@ -9,13 +9,23 @@ describe('WeeklySummaryTable', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders weekly summary rows with week range and formatted total', () => {
+  it('renders weekly summary rows and expands/collapses week expenses on click', () => {
     const summaries: WeeklySummary[] = [
       {
         weekStart: '2026-12-14',
         label: '14/12 - 20/12',
         total: 42.5,
-        expenses: [],
+        expenses: [
+          {
+            id: '1',
+            amount: 42.5,
+            category: 'Comida en casa',
+            type: 'Diario',
+            date: '2026-12-15',
+            note: 'Supermercado',
+            createdAt: 1000,
+          },
+        ],
       },
       {
         weekStart: '2026-12-07',
@@ -27,8 +37,12 @@ describe('WeeklySummaryTable', () => {
 
     render(<WeeklySummaryTable summaries={summaries} />);
     expect(screen.getByText('Resumen por semanas')).toBeTruthy();
-    expect(screen.getByText('14/12 - 20/12')).toBeTruthy();
-    expect(screen.getByText('07/12 - 13/12')).toBeTruthy();
-    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.queryByText(/Supermercado/)).toBeNull();
+
+    fireEvent.click(screen.getByText('14/12 - 20/12'));
+    expect(screen.getByText(/Supermercado/)).toBeTruthy();
+
+    fireEvent.click(screen.getByText('14/12 - 20/12'));
+    expect(screen.queryByText(/Supermercado/)).toBeNull();
   });
 });

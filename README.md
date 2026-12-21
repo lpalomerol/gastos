@@ -23,3 +23,6 @@ Consulta [ROADMAP.md](./ROADMAP.md) para ver las fases planificadas y las especi
 npm install
 npm run dev
 ```
+
+## 📄 Licencia
+Este proyecto es Open Source y se distribuye bajo la licencia [MIT](./LICENSE) © 2026 lpalomerol.

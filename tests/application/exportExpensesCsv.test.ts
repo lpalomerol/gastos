@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildExportFilename, serializeExpensesToCsv } from '../../src/application/exportExpensesCsv';
+import {
+  buildExportFilename,
+  filterExpensesByScope,
+  serializeExpensesToCsv,
+} from '../../src/application/exportExpensesCsv';
 import type { Expense } from '../../src/domain/expense';
 
 describe('exportExpensesCsv', () => {
@@ -61,5 +65,18 @@ describe('exportExpensesCsv', () => {
   it('builds filename with YYYY-MM-DD format', () => {
     const date = new Date(2026, 11, 5); // 2026-12-05
     expect(buildExportFilename(date)).toBe('gastos-2026-12-05.csv');
+  });
+
+  it('filters expenses by week, month, and all scopes', () => {
+    const expenses: Expense[] = [
+      { id: '1', date: '2026-12-20', category: 'Ocio', amount: 10, createdAt: 1 }, // current week & month
+      { id: '2', date: '2026-12-02', category: 'Casa', amount: 50, createdAt: 2 }, // current month, older week
+      { id: '3', date: '2026-11-25', category: 'Otros', amount: 20, createdAt: 3 }, // older month
+    ];
+    const ref = new Date(2026, 11, 20); // 2026-12-20
+
+    expect(filterExpensesByScope(expenses, 'week', ref).map((e) => e.id)).toEqual(['1']);
+    expect(filterExpensesByScope(expenses, 'month', ref).map((e) => e.id)).toEqual(['1', '2']);
+    expect(filterExpensesByScope(expenses, 'all', ref).map((e) => e.id)).toEqual(['1', '2', '3']);
   });
 });

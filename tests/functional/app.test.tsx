@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as exportModule from '../../src/application/exportExpensesCsv';
 import App from '../../src/App';
 
 describe('App (functional)', () => {
@@ -46,7 +47,21 @@ describe('App (functional)', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Resumen por semanas' }));
     expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Exportar gastos a CSV' })).toBeEnabled();
+    const exportBtn = screen.getByRole('button', { name: 'Exportar gastos a CSV' });
+    expect(exportBtn).toBeEnabled();
+
+    fireEvent.click(exportBtn);
+    expect(screen.getByRole('radio', { name: 'Semana actual' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Mes actual' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Todos los gastos' })).toBeChecked();
+
+    const downloadSpy = vi.spyOn(exportModule, 'downloadExpensesCsv').mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('radio', { name: 'Semana actual' }));
+    expect(screen.getByRole('radio', { name: 'Semana actual' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Aceptar' }));
+    expect(downloadSpy).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog', { name: 'Opciones de exportación' })).not.toBeInTheDocument();
+    downloadSpy.mockRestore();
   });
 
   it('should auto-select Fijo type when choosing Casa category and reset to Diario on submit', () => {
@@ -96,5 +111,13 @@ describe('App (functional)', () => {
 
     // Assert
     expect(screen.getByText(/Aún no hay gastos registrados/i)).toBeInTheDocument();
+  });
+
+  it('should display open source and copyright footer', () => {
+    render(<App />);
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent(/Open Source \(MIT\)/i);
+    expect(footer).toHaveTextContent(/© 2026 lpalomerol/i);
   });
 });

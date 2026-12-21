@@ -9,14 +9,14 @@ describe('ExpenseList', () => {
     expect(screen.getByText(/Aún no hay gastos registrados/i)).toBeTruthy();
   });
 
-  it('groups expenses by week with week range headers', () => {
+  it('shows only current and previous week in the main list', () => {
     const expenses: Expense[] = [
       {
         id: '1',
         amount: 10,
         category: 'Comida',
         type: 'Diario',
-        date: '2026-12-10',
+        date: '2026-12-01', // older week
         createdAt: 1000,
       },
       {
@@ -24,14 +24,14 @@ describe('ExpenseList', () => {
         amount: 20,
         category: 'Ocio',
         type: 'Diario',
-        date: '2026-12-20',
+        date: '2026-12-20', // current week (2026-12-14 - 2026-12-20)
         createdAt: 2000,
       },
     ];
 
     render(<ExpenseList expenses={expenses} onDelete={vi.fn()} />);
     expect(screen.getByText('14/12 - 20/12')).toBeTruthy();
-    expect(screen.getByText('07/12 - 13/12')).toBeTruthy();
+    expect(screen.queryByText('30/11 - 06/12')).toBeNull();
   });
 
   it('allows editing an expense inline and canceling', () => {

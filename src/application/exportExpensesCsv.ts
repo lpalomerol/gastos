@@ -1,4 +1,27 @@
-import { sortExpensesByDateDesc, type Expense } from '../domain/expense';
+import { getWeekStartDate, sortExpensesByDateDesc, type Expense } from '../domain/expense';
+
+export type ExportScope = 'week' | 'month' | 'all';
+
+export function filterExpensesByScope(
+  expenses: Expense[],
+  scope: ExportScope,
+  referenceDate: Date = new Date(),
+): Expense[] {
+  if (scope === 'all') {
+    return expenses;
+  }
+  const year = referenceDate.getFullYear();
+  const month = String(referenceDate.getMonth() + 1).padStart(2, '0');
+  const day = String(referenceDate.getDate()).padStart(2, '0');
+
+  if (scope === 'month') {
+    const yearMonth = `${year}-${month}`;
+    return expenses.filter((e) => e.date.startsWith(yearMonth));
+  }
+
+  const currentWeekStart = getWeekStartDate(`${year}-${month}-${day}`);
+  return expenses.filter((e) => getWeekStartDate(e.date) === currentWeekStart);
+}
 
 const CSV_HEADER = 'Fecha,Tipo,Categoría,Importe,Nota';
 const UTF8_BOM = '\uFEFF';

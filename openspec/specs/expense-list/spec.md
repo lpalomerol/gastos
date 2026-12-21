@@ -7,11 +7,11 @@ Displays the recorded expenses in chronological order, shows the total spent in 
 ## Requirements
 
 ### Requirement: Chronological expense list
-The system SHALL display all recorded expenses grouped by calendar week (Monday to Sunday) and ordered from most recent week to oldest, showing amount, category, date, and optional note.
+The system SHALL display recorded expenses from the current calendar week and the immediately preceding calendar week, grouped by week and ordered from most recent to oldest, showing amount, category, date, and optional note.
 
-#### Scenario: Displaying recorded expenses
-- **WHEN** one or more expenses exist
-- **THEN** the system renders each expense grouped under its corresponding week section, ordered from most recent to oldest
+#### Scenario: Displaying only current and previous week
+- **WHEN** expenses exist across the current week, the previous week, and older weeks
+- **THEN** the main expense list displays only the current week and the previous week, hiding older weeks
 
 #### Scenario: Empty state
 - **WHEN** no expenses have been recorded yet

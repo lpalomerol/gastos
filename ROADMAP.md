@@ -15,10 +15,8 @@ Este proyecto sigue **Spec-Driven Development (SDD)** con **OpenSpec**. Cada fas
 ## Fase 2: Análisis y Exportación (Data-Friendly)
 **Objetivo:** Aprovechar los datos para análisis personal (Python / R).
 - [x] **Spec 05 (`weekly-summary`):** Resumen global por semanas en tabla (pestaña dedicada, sin gráficos).
-- [ ] **Spec 05b (`monthly-summary`):** Resumen mensual por categorías (barra/gráfico minimalista).
 - [x] **Spec 06 (`expense-export`):** Exportación a **CSV** UTF-8 con un toque desde la barra de pestañas (pendiente: importación / JSON).
 
 ## Fase 3: Pulido y Calidad de Ingeniería
 **Objetivo:** Demostrar buenas prácticas de ingeniería de software.
 - [x] **Spec 07 (`test-suite-and-makefile` & CI/CD):** Tests unitarios, de integración y funcionales con Vitest (>80% cobertura), `Makefile` (`make test`) y GitHub Actions para CI/CD automático a GitHub Pages.
-- [ ] **Spec 08 (`recurrent-expenses`):** Gastos recurrentes opcionales o presupuestos mensuales simples.
